@@ -1,0 +1,46 @@
+# 使用 Node 輕量版作為基礎
+# --- 第一階段：編譯環境 ---
+FROM node:22-slim AS builder
+
+# 安裝必要工具 (加入 curl 和 unzip)
+RUN apt-get update && apt-get install -y \
+    curl \
+    unzip \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# 1. 下載原始碼壓縮包並解壓
+# 注意：ws-scrcpy 的 master 分支可以直接透過此 URL 下載
+RUN curl -L https://github.com/NetrisTV/ws-scrcpy/archive/refs/heads/master.zip -o source.zip && \
+    unzip source.zip && \
+    cp -rn ws-scrcpy-master/. . && \
+    rm -rf ws-scrcpy-master source.zip
+
+# 2. 安裝依賴並編譯
+# 使用 --legacy-peer-deps 確保在 Node 25 減少衝突
+RUN npm install --legacy-peer-deps
+RUN npm run dist
+
+# --- 第二階段：運行環境 ---
+FROM node:22-slim
+
+RUN apt-get update && apt-get install -y \
+    android-tools-adb \
+    ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# 從編譯階段複製結果
+COPY --from=builder /app/dist /app
+COPY --from=builder /app/node_modules /app/node_modules
+#COPY --from=builder /app /app
+
+EXPOSE 8000
+
+# 啟動服務
+CMD ["node", "index.js"]
