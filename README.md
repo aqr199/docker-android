@@ -1,16 +1,16 @@
-### 建立 Redroid 執行環境
+# 建立 Redroid 執行環境
 
 ## 安裝 ubuntu 24.04.4 server
 
 ubuntu-24.04.4-live-server-amd64.iso
 
-# 更新系統並安裝必要的驅動
+### 更新系統並安裝必要的驅動
 
 sudo apt update && sudo apt upgrade -y
 sudo apt install -y linux-modules-extra-$(uname -r)
 
 
-# 載入核心模組
+### 載入核心模組
 在 Ubuntu 24.04 中，通常需要手動載入這些模組：
 
 sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
@@ -21,17 +21,17 @@ sudo modprobe ashmem_linux (這個不需要)
 lsmod | grep -e binder -e ashmem
 
 
-# 安裝 Docker
+### 安裝 Docker
 
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 
-# 將目前使用者加入 docker 群組（免 sudo 執行）
+### 將目前使用者加入 docker 群組（免 sudo 執行）
 
 sudo usermod -aG docker $USER
 !!! 註：執行完後請重新登入或下指令 `newgrp docker` 生效
 
-# 建立網路
+### 建立網路
 
 docker network create inside_net
 docker network create -d macvlan \
@@ -41,17 +41,17 @@ docker network create -d macvlan \
   network_pd
 
 
-# macvlan 錯誤
+### macvlan 錯誤
 
 Error response from daemon: failed to set up container networking: failed to create the macvlan port: operation not supported
 
-# 檢查模組是否已載入
+### 檢查模組是否已載入
 lsmod | grep macvlan
 
-# 如果沒反應，請手動載入
+### 如果沒反應，請手動載入
 sudo modprobe macvlan
 
-# 系統自動載入
+### 系統自動載入
 
 sudo nano /etc/modules
 
@@ -108,7 +108,7 @@ networks:
 
 ## 檢視畫面
 
-# 使用 scrcpy 連線
+### 使用 scrcpy 連線
 
 https://github.com/Genymobile/scrcpy
 
@@ -119,7 +119,7 @@ adb.exe connect 192.168.50.126:5555
 scrcpy.exe -s 192.168.50.126:5555
 ```
 
-# 使用 ws-scrcpy 連線
+### 使用 ws-scrcpy 連線
 
 建立 ws-scrcpy, 當前 NetrisTV/ws-scrcpy 無法使用 node:25 
 
@@ -157,13 +157,13 @@ docker compose exec ws-scrcpy adb connect redroid16:5555
 
 ## 自建 redroid (android-15.0.0_r36)
 
-# 建立建置用環境
+### 建立建置用環境
 
 ```
 docker build -f Dockerfile.redroid-builder --build-arg userid=$(id -u) --build-arg groupid=$(id -g) --build-arg username=builder -t aqr199/redroid-builder:ubuntu24 .
 ```
 
-# 啟動建置環境
+### 啟動建置環境
 
 !!! docker-compose.yml
 
@@ -188,7 +188,7 @@ services:
     mem_swappiness: 0
 ```
 
-# 進入 建置環境
+### 進入 建置環境
 
 docker compose exec redroid-builder bash
 
@@ -240,12 +240,9 @@ A. 要注意CPU使用量, 保留4~8核給主機, container 執行時也不能使
 
 ## 進階
 
-# 增加 ARM 指令集轉譯層(尚未研究)
+### 增加 ARM 指令集轉譯層(尚未研究)
 
 做法：從 Intel 或 Google 的系統鏡像中提取 libhoudini (Intel) 或 libndk_translation (Google)，並配置 ro.dalvik.vm.native.bridge 屬性。
-
-
-
 
 
 ## 自建 redroid (android-16.0.0_r2)
