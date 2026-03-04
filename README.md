@@ -6,50 +6,66 @@ ubuntu-24.04.4-live-server-amd64.iso
 
 ### 更新系統並安裝必要的驅動
 
+```
 sudo apt update && sudo apt upgrade -y
 sudo apt install -y linux-modules-extra-$(uname -r)
-
+```
 
 ### 載入核心模組
 在 Ubuntu 24.04 中，通常需要手動載入這些模組：
 
+```
 sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
 sudo modprobe ashmem_linux (這個不需要)
+```
 
 檢查是否成功載入：
 
+```
 lsmod | grep -e binder -e ashmem
-
+```
 
 ### 安裝 Docker
 
+```
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
+```
 
 ### 將目前使用者加入 docker 群組（免 sudo 執行）
 
+```
 sudo usermod -aG docker $USER
+```
+
 !!! 註：執行完後請重新登入或下指令 `newgrp docker` 生效
 
 ### 建立網路
 
+```
 docker network create inside_net
 docker network create -d macvlan \
   --subnet=192.168.50.0/24 \
   --gateway=192.168.50.1 \
   -o parent=<網卡名稱> \
   network_pd
-
+```
 
 ### macvlan 錯誤
 
 Error response from daemon: failed to set up container networking: failed to create the macvlan port: operation not supported
 
 ### 檢查模組是否已載入
+
+```
 lsmod | grep macvlan
+```
 
 ### 如果沒反應，請手動載入
+
+```
 sudo modprobe macvlan
+```
 
 ### 系統自動載入
 
@@ -65,13 +81,15 @@ macvlan
 ## 啟動 redroid
 
 測試可用
+
+```
 redroid/redroid:11.0.0-latest
 redroid/redroid:12.0.0-latest
 redroid/redroid:13.0.0-latest
 redroid/redroid:14.0.0-latest
 redroid/redroid:15.0.0-latest
 teddynight/redroid16:latest
-
+```
 
 !!! docker-compose.yaml
 
@@ -150,7 +168,9 @@ networks:
 
 !!! 啟動後, 要透過 ADB 連線 redroid16
 
+```
 docker compose exec ws-scrcpy adb connect redroid16:5555
+```
 
 !!! 透過網頁連線畫面, 192.168.50.125:8000
 
@@ -190,7 +210,9 @@ services:
 
 ### 進入 建置環境
 
+```
 docker compose exec redroid-builder bash
+```
 
 選擇建置版本, 要參考 remote-android/redroid-patches 列出的項目
 
